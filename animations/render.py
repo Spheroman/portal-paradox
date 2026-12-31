@@ -17,7 +17,7 @@ FPS = 50
 FLOOR = 0.9                         # height of the floor above the bottom of the picture
 LEFT, PLATFORM = 2.6, FLOOR + 1.9   # middle and top of the platform
 BLUE = (6.6, FLOOR + RAMP * S)      # middle of the blue portal
-HOLD = 1.6                          # seconds to hold the last frame
+HOLD = 2.0                          # seconds to hold the last frame
 
 TEXT = {
     'slam': ('Portal goes all the way down', '6 m/s piston', 'B: it flies out', 'exit'),
@@ -97,7 +97,7 @@ def text(c, x, y, s, size, color=INK, bold=False):
     c.show_text(s)
 
 
-def draw(name, f, info, rate):
+def draw(name, f, info):
     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     c = cairo.Context(surface)
     c.set_source_rgb(1, 1, 1)
@@ -144,7 +144,7 @@ def draw(name, f, info, rate):
 
     title, sub, verdict, when = TEXT[name]
     text(c, 420, 64, title, 34, bold=True)
-    text(c, 420, 102, f'{sub}  ·  {1 / rate:g}× slow motion', 22, GREY)
+    text(c, 420, 102, f'{sub}  ·  real time', 22, GREY)
     c.save()
     c.translate(428, 118), c.scale(26, -26), arrow(c, 0, 0, .85), c.restore()
     text(c, 446, 137, 'gravity on each part of the cube', 20, GREY)
@@ -154,19 +154,17 @@ def draw(name, f, info, rate):
 
 
 def run(name):
-    spec = dict(SCENES[name])
-    rate = spec.pop('rate')
-    return simulate(**spec, sample=FPS / rate), rate
+    return simulate(**SCENES[name], sample=FPS)
 
 
 def video(name):
-    result, rate = run(name)
+    result = run(name)
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr0',
            '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '18',
            '-pix_fmt', 'yuv420p', '-movflags', '+faststart', f'{name}.mp4']
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for f in result['frames']:
-        data = bytes(draw(name, f, result['info'], rate).get_data())
+        data = bytes(draw(name, f, result['info']).get_data())
         p.stdin.write(data)
     for _ in range(int(HOLD * FPS)):
         p.stdin.write(data)
@@ -174,7 +172,7 @@ def video(name):
     if p.wait():
         raise SystemExit(f'ffmpeg failed on {name}')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{name}.mp4', '-vf',
-                    'fps=25,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64'
+                    'scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64'
                     ':stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
                     f'{name}.gif'], check=True)
     return name, result['info']
@@ -183,9 +181,9 @@ def video(name):
 if __name__ == '__main__':
     if len(sys.argv) > 2:
         name, t = sys.argv[1], float(sys.argv[2])
-        result, rate = run(name)
+        result = run(name)
         frame = min(result['frames'], key=lambda f: abs(f['t'] - t))
-        draw(name, frame, result['info'], rate).write_to_png(sys.argv[3])
+        draw(name, frame, result['info']).write_to_png(sys.argv[3])
         sys.exit()
     with ProcessPoolExecutor(5) as pool:
         for name, info in pool.map(video, SCENES):

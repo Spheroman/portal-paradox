@@ -153,11 +153,11 @@ def simulate(speed, stop_at=0.0, brake=0.0, lead=0.6, duration=3.0, sideways=Tru
     return dict(frames=frames, info=info)
 
 
-# `rate` is the playback speed used by render.py
+# `lead` is how far above the cube the portal starts, which gives a moment to see it coming
 SCENES = {
-    'slam': dict(speed=6.0, duration=2.6, rate=0.25),
-    'stop-fast': dict(speed=10.0, stop_at=0.5, lead=1.5, duration=1.9, rate=0.25),
-    'stop-slow': dict(speed=2.0, stop_at=0.5, lead=0.5, duration=1.8, rate=0.25),
-    'stop-medium': dict(speed=4.0, stop_at=0.5, duration=2.2, rate=0.25),
-    'brake': dict(speed=2.0, brake=2.0, duration=3.0, rate=0.4),
+    'slam': dict(speed=6.0, lead=3.6, duration=3.1),
+    'stop-fast': dict(speed=10.0, stop_at=0.5, lead=5.0, duration=2.3),
+    'stop-slow': dict(speed=2.0, stop_at=0.5, lead=1.2, duration=2.2),
+    'stop-medium': dict(speed=4.0, stop_at=0.5, lead=2.4, duration=2.6),
+    'brake': dict(speed=2.0, brake=2.0, lead=1.2, duration=3.3),
 }
