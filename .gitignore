@@ -1,1 +1,4 @@
 /.lake
+__pycache__/
+/animations/*.mp4
+!/animations/portal-paradox.mp4

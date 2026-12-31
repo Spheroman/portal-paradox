@@ -16,11 +16,15 @@ or push on each other through the portal.
 * `shared_speed`    : if the portal stops dead, the two parts share the momentum.
 * `flies_out`       : if the piston was fast enough, the rest of the cube is dragged through (B).
 * `falls_back`      : if it was too slow, the cube drops back and is left part of the way through.
+* `SuddenStop.drifts` : gravity on the far side also moves the cube sideways while it is in the air.
 * `portal_supplies_energy` : the cube's kinetic energy comes from the portal, not from any force.
 * `sudden_stop_exists` : the motion described really exists, and ends in finite time.
 
 Assumptions: the cube is rigid and uniform, the pull between the two parts passes unchanged
-through the portal, the platform can push but not pull, and there is no friction or air.
+through the portal, the platform can push but not pull (except in `seated_with_grip_iff` and
+`held_through_stop`), and there is no friction or air. The cube is also taken to stay upright.
+In fact gravity pulls the part that is out off-centre, so the cube tilts while it is in the air.
+`animations/simulate.py` includes that; it matters little at high speed and a lot near the threshold.
 -/
 
 open Set
@@ -110,6 +114,40 @@ theorem seated_throughout_iff (D : ℝ) :
 theorem steady_stays_seated {q : ℝ} (hq : q ∈ Icc 0 S.h) :
     ∃ pull N, 0 ≤ N ∧ S.Newton q (-0) 0 pull N :=
   (S.seated_throughout_iff 0).2 (mul_pos S.g_pos S.c_pos).le q hq
+
+/-! ## A platform that can also pull
+
+A cube that just rests on the platform can only be pushed by it. If the cube is stuck down, the
+platform can also pull, up to some grip strength `F`. Here the mass no longer cancels. -/
+
+/-- **The braking limit with grip.** A platform that can pull with a force of up to `F` lets the
+piston brake harder before the cube comes loose. `F = 0` is a cube that is just resting. -/
+theorem seated_with_grip_iff (q D F : ℝ) :
+    (∃ pull N, -F ≤ N ∧ S.Newton q (-D) 0 pull N) ↔
+      S.m * (D * q) ≤ S.m * (S.g * ((S.h - q) + S.c * q)) + F * S.h := by
+  have hh := S.h_pos
+  have key : (S.massIn q * S.g + S.massOut q * S.g * S.c - S.massOut q * D) * S.h
+      = S.m * (S.g * ((S.h - q) + S.c * q)) - S.m * (D * q) := by
+    have := hh.ne'
+    unfold massIn massOut; field_simp
+  constructor
+  · rintro ⟨pull, N, hN, h1, h2⟩
+    have e : N = S.massIn q * S.g + S.massOut q * S.g * S.c - S.massOut q * D := by linarith
+    have := mul_le_mul_of_nonneg_right (e ▸ hN) hh.le
+    rw [key] at this
+    linarith
+  · intro h
+    refine ⟨S.massOut q * D - S.massOut q * S.g * S.c,
+      S.massIn q * S.g + S.massOut q * S.g * S.c - S.massOut q * D, ?_, by ring, by ring⟩
+    refine le_of_mul_le_mul_right ?_ hh
+    rw [key]; linarith
+
+/-- **Holding on through a dead stop.** If the portal stops dead with a length `q` out, the platform
+must pull with an impulse of `massOut q * v` to keep the cube where it is. Since the stop takes no
+time, no finite grip is enough; only a cube that is truly fixed to the platform stays put. -/
+theorem held_through_stop {q v J P : ℝ} (out_part : S.massOut q * (0 - v) = -J)
+    (in_part : S.massIn q * (0 - 0) = J - P) : P = S.massOut q * v := by
+  linarith
 
 /-! ## Where the energy comes from -/
 
@@ -316,6 +354,54 @@ theorem falls_back (s : S.SuddenStop q₀ v q w a τ) (h₀ : 0 < q₀) (hv : 0 
   nlinarith [sq_nonneg (w τ)]
 
 end SuddenStop
+
+/-! ## Sideways drift
+
+Gravity on the part that is out does not point straight back into the blue portal. It also pulls
+that part down the slope, which on the orange side means sideways. -/
+
+/-- Newton's second law sideways for each part, when the cube is off the platform. `s` is the sine
+of the blue portal's tilt, `ax` the sideways acceleration of the (rigid, upright) cube, and `shear`
+the sideways force between the parts. -/
+structure Sideways (s q ax shear : ℝ) : Prop where
+  out_part : S.massOut q * ax = -shear + S.massOut q * S.g * s
+  in_part : S.massIn q * ax = shear
+
+/-- Only the part that is out is pulled sideways, but it has to move the whole cube. -/
+theorem sideways_accel {s q ax shear : ℝ} (n : S.Sideways s q ax shear) :
+    ax = S.g * s * (q / S.h) := by
+  have h3 := S.mass_total q
+  have h4 : S.m * ax = S.m * (S.g * s * (q / S.h)) := by
+    have : S.massOut q * S.g * s = S.m * (S.g * s * (q / S.h)) := by unfold massOut; ring
+    rw [← this, ← h3]
+    linarith [n.out_part, n.in_part]
+  exact mul_left_cancel₀ S.m_pos.ne' h4
+
+/-- **It lands to one side.** Whenever the portal stops dead partway and the blue portal is tilted,
+the cube has moved down the slope (to the right, in the picture) by the time it lands or gets
+out. Here `x` is the sideways position and `vx` the sideways speed. -/
+theorem SuddenStop.drifts {S : Setup} {q₀ v τ s : ℝ} {q w a x vx ax : ℝ → ℝ}
+    (m : S.SuddenStop q₀ v q w a τ) (h₀ : 0 < q₀) (hs : 0 < s)
+    (x0 : x 0 = 0) (vx0 : vx 0 = 0)
+    (dx : ∀ t ∈ Icc 0 τ, HasDerivWithinAt x (vx t) (Icc 0 τ) t)
+    (dvx : ∀ t ∈ Icc 0 τ, HasDerivWithinAt vx (ax t) (Icc 0 τ) t)
+    (newton : ∀ t ∈ Icc 0 τ, ∃ shear, S.Sideways s (q t) (ax t) shear) : 0 < x τ := by
+  have h0 : (0 : ℝ) ∈ Icc 0 τ := ⟨le_rfl, m.τ_pos.le⟩
+  have hτ : τ ∈ Icc 0 τ := ⟨m.τ_pos.le, le_rfl⟩
+  have mono : ∀ f f' : ℝ → ℝ, (∀ t ∈ Icc 0 τ, HasDerivWithinAt f (f' t) (Icc 0 τ) t) →
+      (∀ t ∈ Ioo 0 τ, 0 < f' t) → StrictMonoOn f (Icc 0 τ) := fun f f' hf hpos =>
+    strictMonoOn_of_deriv_pos (convex_Icc 0 τ) (fun t ht => (hf t ht).continuousWithinAt)
+      fun t ht => by
+        rw [interior_Icc] at ht
+        rw [((hf t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)).deriv]
+        exact hpos t ht
+  have speeding : StrictMonoOn vx (Icc 0 τ) := mono vx ax dvx fun t ht => by
+    obtain ⟨shear, n⟩ := newton t (Ioo_subset_Icc_self ht)
+    rw [S.sideways_accel n]
+    exact mul_pos (mul_pos S.g_pos hs) (div_pos (h₀.trans (m.between t ht).1) S.h_pos)
+  have moving : StrictMonoOn x (Icc 0 τ) := mono x vx dx fun t ht => by
+    simpa [vx0] using speeding h0 (Ioo_subset_Icc_self ht) ht.1
+  simpa [x0] using moving h0 hτ m.τ_pos
 
 /-! ## The motion exists -/
 
@@ -550,6 +636,9 @@ end PortalDynamics
 #print axioms PortalDynamics.Setup.SuddenStop.flies_out
 #print axioms PortalDynamics.Setup.SuddenStop.exitSpeed_pos
 #print axioms PortalDynamics.Setup.SuddenStop.falls_back
+#print axioms PortalDynamics.Setup.SuddenStop.drifts
+#print axioms PortalDynamics.Setup.seated_with_grip_iff
+#print axioms PortalDynamics.Setup.held_through_stop
 #print axioms PortalDynamics.Setup.sudden_stop_exists
 #print axioms PortalDynamics.picture_threshold
 #print axioms PortalDynamics.picture_exitSpeed

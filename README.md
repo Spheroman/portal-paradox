@@ -24,6 +24,10 @@ Call the piston's speed *v* and the cube's height *h*.
 
 A cube that isn't moving can't come out of the blue portal at all.
 
+![Animation: the portal goes all the way down at 6 m/s, and the cube flies out](animations/slam.gif)
+
+The animations here come from a [physics simulation](animations/simulate.py), not from the Lean proofs. All of them are in [one video](animations/portal-paradox.mp4).
+
 ## What if the portal stops partway?
 
 Then it comes down to mass and inertia. The part of the cube that is out is moving. The part still on the platform isn't.
@@ -33,9 +37,21 @@ Then it comes down to mass and inertia. The part of the cube that is out is movi
 - If the piston was fast enough, the cube still flies out. **It's B.**
 - If it was too slow, the cube hops and drops back, still stuck partway through. That's neither A nor B.
 
+![Animation: the portal stops dead halfway at 10 m/s, and the cube still flies out](animations/stop-fast.gif)
+
+![Animation: the portal stops dead halfway at 2 m/s, and the cube hops, lands a little to the right and stays half through](animations/stop-slow.gif)
+
 For a 1 m cube, a 45° blue portal and a portal that stops dead halfway, the dividing line is a piston speed of about 5.5 m/s. At 10 m/s the cube still leaves at more than 4 m/s. The mass of the cube cancels out.
 
+**Gravity acts on both sides.** It pulls the part that is out down the slope of the blue portal, so while the cube is off the platform it also moves sideways, to the right in the picture. That pull is off-centre, so the cube tilts too. The proof covers the sideways movement but treats the cube as staying upright. The simulation includes the tilt. It hardly matters at 10 m/s, but near the dividing line the cube tumbles, so take 5.5 m/s as approximate:
+
+![Animation: the portal stops dead halfway at 4 m/s, and the cube hops, tips over and gets stuck in the portal](animations/stop-medium.gif)
+
 **If the portal brakes gradually,** gravity can hold the cube on the platform while the part that is out slows down with the piston. That works for the whole crossing if the braking is no more than *g* cos *θ*, where *θ* is how far the blue portal is tilted from facing straight up. At 45° that is about 6.9 m/s². If the piston brakes that gently and stops just as it reaches the platform, the cube plops. **That is how you get A.**
+
+![Animation: the portal brakes gently to a stop at the platform, and the cube plops out](animations/brake.gif)
+
+**If the cube is stuck to the platform,** the platform can pull on it as well as push. Then the piston can brake harder before the cube comes loose, and mass matters: a heavier cube is harder to hold. A cube that is truly fixed to the platform never leaves it.
 
 In the picture, the piston slams all the way down, so it's B.
 
@@ -59,7 +75,7 @@ The cube leaving at the piston's speed is **not** an assumption. It is what gets
 | `no_kick` (second proof) | The cube's velocity doesn't suddenly jump at the moment it comes free. |
 | `free` (second proof) | Once the cube is out, gravity is the only thing accelerating it. |
 
-The third proof assumes that the cube is rigid and has the same density throughout, that the pull between its two parts passes through the portal unchanged, that the platform can push but not pull, and that there is no friction or air.
+The third proof assumes that the cube is rigid and has the same density throughout, that the pull between its two parts passes through the portal unchanged, that the cube stays upright, and that there is no friction or air. The platform can push but not pull, except in the theorems about a cube that is stuck down.
 
 The blue portal doesn't move in any of them.
 
@@ -87,6 +103,9 @@ In `PortalDynamics.lean`:
 | `shared_speed` | If the portal stops dead with half the cube out, the cube keeps half the speed, and so on. |
 | `flies_out` | Above the threshold speed, the cube is dragged all the way through. This includes its exit speed. |
 | `falls_back` | Below the threshold speed, the cube drops back onto the platform. |
+| `drifts` | While it is in the air, the cube also moves sideways, down the slope of the blue portal. |
+| `seated_with_grip_iff` | The braking limit when the platform can also pull. |
+| `held_through_stop` | What it takes to hold the cube down through a dead stop. |
 | `picture_threshold`, `picture_exitSpeed` | The numbers above, for a cube of any mass. |
 | `portal_supplies_energy` | The cube's kinetic energy comes from the portal. |
 | `sudden_stop_exists` | The motion described really exists, and ends in finite time. |
@@ -124,3 +143,5 @@ lake build
 To check only the first proof, skip the download and run `lean PortalParadox.lean`.
 
 The build prints the axioms each proof relies on, which are Lean's three standard ones.
+
+To make the animations again, install [pycairo](https://pycairo.readthedocs.io) and [FFmpeg](https://ffmpeg.org), then run `python3 render.py` in the `animations` folder.
