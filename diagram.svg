@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 370" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Three moments as the orange portal passes over the cube. The cube is zero, half, then fully out of the blue portal.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker>
+<g id="cube"><rect x="-30" y="-60" width="60" height="60" fill="#d0d4d9" stroke="#222" stroke-width="2.5"/><rect x="-29" y="-59" width="58" height="10" fill="#f48fb1"/><circle cx="0" cy="-26" r="11" fill="#fff" stroke="#222" stroke-width="2"/></g>
+</defs>
+<rect width="930" height="370" rx="12" fill="#fff"/>
+<g transform="translate(10,25)">
+<text x="150" y="14" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">Portal reaches the top</text>
+<text x="150" y="38" text-anchor="middle" font-size="16" fill="#555">time 0</text>
+<clipPath id="l0"><rect x="0" y="190" width="140" height="62"/></clipPath><clipPath id="r0"><rect x="-40" y="-70" width="80" height="70"/></clipPath>
+<g clip-path="url(#l0)"><use href="#cube" x="70" y="250"/></g>
+<rect x="20" y="250" width="100" height="12" fill="#444"/><rect x="55" y="262" width="30" height="28" fill="#aaa"/>
+<rect x="63" y="60" width="14" height="116" fill="#9aa0a6"/><rect x="20" y="176" width="100" height="9" fill="#777"/><rect x="28" y="185" width="84" height="5" fill="#ff8c00"/>
+<path d="M12 138V172" stroke="#c62828" stroke-width="3" marker-end="url(#a)"/><text x="12" y="130" text-anchor="middle" font-size="17" font-style="italic" fill="#c62828">v</text>
+<path d="M155.4 208.9L226.1 279.6L155.4 279.6z" fill="#d9d9d9" stroke="#444" stroke-width="2"/>
+<g transform="translate(195,240) rotate(45)"><rect x="-46" y="0" width="92" height="6" fill="#1e88e5"/>
+</g>
+<text x="205" y="312" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565c0">0 out</text></g>
+<g transform="translate(320,25)">
+<line x1="-5" y1="0" x2="-5" y2="320" stroke="#ddd" stroke-width="2"/>
+<text x="150" y="14" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">Portal is halfway down</text>
+<text x="150" y="38" text-anchor="middle" font-size="16" fill="#555">time h / 2v</text>
+<clipPath id="l1"><rect x="0" y="220" width="140" height="32"/></clipPath><clipPath id="r1"><rect x="-40" y="-70" width="80" height="70"/></clipPath>
+<g clip-path="url(#l1)"><use href="#cube" x="70" y="250"/></g>
+<rect x="20" y="250" width="100" height="12" fill="#444"/><rect x="55" y="262" width="30" height="28" fill="#aaa"/>
+<rect x="63" y="60" width="14" height="146" fill="#9aa0a6"/><rect x="20" y="206" width="100" height="9" fill="#777"/><rect x="28" y="215" width="84" height="5" fill="#ff8c00"/>
+<path d="M12 168V202" stroke="#c62828" stroke-width="3" marker-end="url(#a)"/><text x="12" y="160" text-anchor="middle" font-size="17" font-style="italic" fill="#c62828">v</text>
+<path d="M155.4 208.9L226.1 279.6L155.4 279.6z" fill="#d9d9d9" stroke="#444" stroke-width="2"/>
+<g transform="translate(195,240) rotate(45)"><rect x="-46" y="0" width="92" height="6" fill="#1e88e5"/>
+<g clip-path="url(#r1)"><use href="#cube" x="0" y="30"/></g>
+<path d="M0 -36V-72" stroke="#c62828" stroke-width="3" marker-end="url(#a)"/>
+</g>
+<text x="254" y="185" text-anchor="middle" font-size="17" font-style="italic" fill="#c62828">v</text>
+<text x="205" y="312" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565c0">h / 2 out</text></g>
+<g transform="translate(630,25)">
+<line x1="-5" y1="0" x2="-5" y2="320" stroke="#ddd" stroke-width="2"/>
+<text x="150" y="14" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">Portal reaches the platform</text>
+<text x="150" y="38" text-anchor="middle" font-size="16" fill="#555">time h / v</text>
+<clipPath id="l2"><rect x="0" y="250" width="140" height="2"/></clipPath><clipPath id="r2"><rect x="-40" y="-70" width="80" height="70"/></clipPath>
+<rect x="20" y="250" width="100" height="12" fill="#444"/><rect x="55" y="262" width="30" height="28" fill="#aaa"/>
+<rect x="63" y="60" width="14" height="176" fill="#9aa0a6"/><rect x="20" y="236" width="100" height="9" fill="#777"/><rect x="28" y="245" width="84" height="5" fill="#ff8c00"/>
+<path d="M155.4 208.9L226.1 279.6L155.4 279.6z" fill="#d9d9d9" stroke="#444" stroke-width="2"/>
+<g transform="translate(195,240) rotate(45)"><rect x="-46" y="0" width="92" height="6" fill="#1e88e5"/>
+<g clip-path="url(#r2)"><use href="#cube" x="0" y="0"/></g>
+<path d="M0 -66V-102" stroke="#c62828" stroke-width="3" marker-end="url(#a)"/>
+</g>
+<text x="276" y="163" text-anchor="middle" font-size="17" font-style="italic" fill="#c62828">v</text>
+<text x="205" y="312" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565c0">all of h out</text></g>
+</svg>
