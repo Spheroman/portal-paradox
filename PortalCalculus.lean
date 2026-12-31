@@ -11,9 +11,17 @@ import Mathlib.Tactic
 Here the piston may speed up or slow down however it likes, velocities are honest derivatives,
 and gravity acts on the cube once it is out.
 
-The result: the cube leaves at exactly the speed the piston has at the moment the last of the
-cube goes through. So the answer is B whenever the piston is still moving at that moment, and A
-only if the piston has braked to a complete stop by then.
+What matters is the *closing speed*: how fast the orange portal and the cube approach each other.
+While the cube sits on the platform, that is just the speed of the piston.
+
+The result: the cube leaves at exactly the closing speed at the moment the last of the cube goes
+through. So the answer is B whenever they are still closing at that moment, and A only if the
+closing speed has dropped to zero by then.
+
+A piston that brakes to a stop is not enough for A. The part of the cube that is already out has
+inertia, and if the piston brakes hard, that part pulls the rest up off the platform. Then the
+closing speed is not zero, and the answer is still B. This file does not work out when the cube
+lifts off; the closing speed is an input.
 
 The physical assumptions are the fields of `Emergence`:
 
@@ -30,17 +38,18 @@ namespace PortalCalculus
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The scene. Heights are measured from the platform, on which the cube sits at rest. -/
+/-- The scene. Heights are measured from the bottom of the cube, so nothing here requires the cube
+to stay on the platform. -/
 structure Scene (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
   /-- height of the cube -/
   h : ℝ
   /-- the instant the orange portal reaches the top of the cube -/
   t₀ : ℝ
-  /-- the instant the orange portal reaches the platform -/
+  /-- the instant the orange portal reaches the bottom of the cube -/
   T : ℝ
-  /-- height of the orange portal -/
+  /-- height of the orange portal above the bottom of the cube -/
   z : ℝ → ℝ
-  /-- downward speed of the piston -/
+  /-- closing speed of the portal and the cube (the piston's speed, if the cube stays put) -/
   v : ℝ → ℝ
   /-- position of the blue portal -/
   blue : E
@@ -51,9 +60,9 @@ structure Scene (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
   t₀_lt_T : t₀ < T
   z_start : z t₀ = h
   z_end : z T = 0
-  /-- the piston only moves down -/
+  /-- the portal never backs off from the cube -/
   z_anti : AntitoneOn z (Icc t₀ T)
-  /-- `v` really is the speed of the piston -/
+  /-- `v` really is the closing speed -/
   z_deriv : ∀ t ∈ Icc t₀ T, HasDerivWithinAt z (-v t) (Icc t₀ T) t
   norm_n : ‖n‖ = 1
 
@@ -108,7 +117,7 @@ theorem eq_of_deriv_eq {f k f' : ℝ → E} {a : ℝ}
     (self_mem_Ici : a ∈ Ici a) ht
   simpa [ha, sub_eq_zero] using this
 
-/-! ## Facts about the piston -/
+/-! ## Facts about the crossing -/
 
 namespace Scene
 variable (S : Scene E)
@@ -131,7 +140,7 @@ theorem emerging_top : S.emerging S.h = Icc S.t₀ S.T := by
 theorem n_ne_zero : S.n ≠ 0 := by
   intro h; have := S.norm_n; simp [h] at this
 
-/-- The piston never moves up, so its speed is never negative. -/
+/-- The portal never backs off, so the closing speed is never negative. -/
 theorem v_nonneg {t : ℝ} (ht : t ∈ Icc S.t₀ S.T) : 0 ≤ S.v t := by
   have hd := (S.z_deriv t ht).derivWithin (uniqueDiffOn_Icc S.t₀_lt_T t ht)
   have := S.z_anti.derivWithin_nonpos (x := t)
@@ -150,8 +159,8 @@ theorem pos_emerging (e : Emergence S pos vel) {s t : ℝ} (hs : s ∈ Icc 0 S.h
   rw [← e.seam _ hz t hq rfl, ← e.rigid _ hz _ hs t (.inl ⟨hq, ht⟩)]
   abel
 
-/-- **Key step.** Seam and rigidity alone force every slice to emerge at the speed the piston
-has at that very moment. -/
+/-- **Key step.** Seam and rigidity alone force every slice to emerge at the closing speed
+of that very moment. -/
 theorem emerging_velocity (e : Emergence S pos vel) {s t : ℝ} (hs : s ∈ Icc 0 S.h)
     (ht : t ∈ S.emerging s) :
     HasDerivWithinAt (pos · s) (S.v t • S.n) (S.emerging s) t := by
@@ -160,7 +169,7 @@ theorem emerging_velocity (e : Emergence S pos vel) {s t : ℝ} (hs : s ∈ Icc 
   rw [neg_neg] at this
   exact this.congr (fun x hx => e.pos_emerging hs hx) (e.pos_emerging hs ht)
 
-/-- The cube comes free at the speed the piston has when the last slice goes through. -/
+/-- The cube comes free at the closing speed when the last slice goes through. -/
 theorem exit_velocity (e : Emergence S pos vel) : vel S.T = S.v S.T • S.n := by
   have hT : S.T ∈ Icc S.t₀ S.T := right_mem_Icc.2 S.t₀_lt_T.le
   have h1 := e.emerging_velocity S.h_mem (S.emerging_top ▸ hT)
@@ -188,7 +197,7 @@ theorem velocity_after (e : Emergence S pos vel) {t : ℝ} (ht : S.T ≤ t) :
     (by simp [e.exit_velocity]) ht
 
 /-- **The flight.** The whole cube follows a ballistic path, launched along the blue portal's
-normal at the piston's final speed. -/
+normal at the final closing speed. -/
 theorem flight (e : Emergence S pos vel) {s t : ℝ} (hs : s ∈ Icc 0 S.h) (ht : S.T ≤ t) :
     pos t s = pos S.T s + (t - S.T) • (S.v S.T • S.n) + ((t - S.T) ^ 2 / 2) • S.g := by
   refine eq_of_deriv_eq (f := (pos · s)) (f' := vel)
@@ -197,7 +206,7 @@ theorem flight (e : Emergence S pos vel) {s t : ℝ} (hs : s ∈ Icc 0 S.h) (ht 
   rw [e.velocity_after hx]
   exact (hasDerivAt_ballistic _ _ _ _ x).hasDerivWithinAt
 
-/-- A is right exactly when the piston has braked to a complete stop. -/
+/-- A is right exactly when the portal and the cube have stopped closing on each other. -/
 theorem A_iff (e : Emergence S pos vel) : Answer.A.Holds S pos ↔ S.v S.T = 0 := by
   have u := uniqueDiffOn_Ici S.T S.T self_mem_Ici
   constructor
@@ -208,7 +217,7 @@ theorem A_iff (e : Emergence S pos vel) : Answer.A.Holds S pos ↔ S.v S.T = 0 :
   · intro h s hs
     simpa [e.exit_velocity, h] using e.slice_velocity hs le_rfl
 
-/-- B is right exactly when the piston is still moving. -/
+/-- B is right exactly when they are still closing on each other. -/
 theorem B_iff (e : Emergence S pos vel) : Answer.B.Holds S pos ↔ 0 < S.v S.T := by
   have u := uniqueDiffOn_Ici S.T S.T self_mem_Ici
   constructor
@@ -231,8 +240,8 @@ theorem exactly_one (e : Emergence S pos vel) : ∃! a : Answer, a.Holds S pos :
     · exact absurd (e.A_iff.1 ha) h.ne'
     · rfl
 
-/-- **The answer is B**, and only B, whenever the piston slams into the platform
-rather than braking to a stop just above it. -/
+/-- **The answer is B**, and only B, whenever the portal is still closing on the cube
+as the last of it goes through, as it is when the piston slams down. -/
 theorem correct_answer (e : Emergence S pos vel) (slams : 0 < S.v S.T) (a : Answer) :
     a.Holds S pos ↔ a = .B := by
   cases a
@@ -328,7 +337,10 @@ noncomputable def picture : Scene Plane where
     simpa using (((hasDerivAt_id t).const_mul (10 : ℝ)).const_sub 1).hasDerivWithinAt
   norm_n := norm_diagonal
 
-/-- The same, but the piston brakes smoothly and comes to rest exactly at the platform. -/
+/-- The same, but the piston brakes gently (at 2 m/s²) and comes to rest exactly at the platform,
+with the cube staying seated. That the cube stays seated is part of the description here, not
+something proved. It is reasonable because gravity can slow the cube by at least
+9.81 / √2 ≈ 6.9 m/s² here. With harder braking than that, the cube could lift off. -/
 noncomputable def braking : Scene Plane where
   h := 1
   t₀ := 0
@@ -354,7 +366,7 @@ theorem picture_is_B {pos vel} (e : Emergence picture pos vel) (a : Answer) :
     a.Holds picture pos ↔ a = .B :=
   e.correct_answer (by norm_num [picture]) a
 
-/-- With the braking piston, A holds. -/
+/-- With the gently braking piston and a seated cube, A holds. -/
 theorem braking_is_A {pos vel} (e : Emergence braking pos vel) : Answer.A.Holds braking pos :=
   e.A_iff.2 (by norm_num [braking])
 

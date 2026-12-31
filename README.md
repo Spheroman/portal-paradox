@@ -29,13 +29,15 @@ A cube that isn't moving can't come out of the blue portal at all.
 | File | Piston | Gravity | Uses |
 | --- | --- | --- | --- |
 | [PortalParadox.lean](PortalParadox.lean) | Constant speed | No | Algebra only, no libraries |
-| [PortalCalculus.lean](PortalCalculus.lean) | Can speed up or slow down | Yes | Derivatives, from [Mathlib](https://github.com/leanprover-community/mathlib4) |
+| [PortalCalculus.lean](PortalCalculus.lean) | Can speed up or slow down, and the cube can lift off | Yes | Derivatives, from [Mathlib](https://github.com/leanprover-community/mathlib4) |
 
 The second one gives a sharper answer:
 
-> The cube leaves at exactly the speed the piston has when the last of the cube goes through.
+> The cube leaves at exactly the speed at which the orange portal and the cube are closing on each other when the last of the cube goes through.
 
-So it's B whenever the piston is still moving at that moment, as it is when it slams down. The only way to get A is a piston that brakes to a complete stop exactly as it reaches the platform.
+While the cube sits on the platform, that is the piston's speed. So when the piston slams down, it's B.
+
+To get A, the closing speed has to drop to zero just as the cube finishes going through. Stopping the piston is not enough. The part of the cube that is already out has inertia, so if the piston brakes hard, that part pulls the rest up off the platform and the cube still flies out. You only get a plop if the piston brakes gently enough for gravity to keep the cube on the platform, or if something holds the cube down.
 
 ## What the proofs assume
 
@@ -49,7 +51,7 @@ The cube leaving at the piston's speed is **not** an assumption. It is what gets
 | `no_kick` (second proof) | The cube's velocity doesn't suddenly jump at the moment it comes free. |
 | `free` (second proof) | Once the cube is out, gravity is the only thing accelerating it. |
 
-The blue portal doesn't move.
+The blue portal doesn't move. In the first proof, the cube stays on the platform while the portal passes over it. The second proof doesn't need that, because it measures the portal's height from the bottom of the cube. It takes the closing speed as given, and doesn't work out when a cube would lift off.
 
 ## What gets proved
 
@@ -57,13 +59,13 @@ In `PortalCalculus.lean`:
 
 | Theorem | Meaning |
 | --- | --- |
-| `emerging_velocity` | Each slice comes out at the speed the piston has at that moment. This uses only `seam` and `rigid`. |
-| `flight` | After that, the cube follows an ordinary ballistic path, launched at the piston's final speed. |
-| `B_iff` | B happens exactly when the piston is still moving at the end. |
-| `A_iff` | A happens exactly when the piston has stopped by the end. |
+| `emerging_velocity` | Each slice comes out at the closing speed at that moment. This uses only `seam` and `rigid`. |
+| `flight` | After that, the cube follows an ordinary ballistic path, launched at the final closing speed. |
+| `B_iff` | B happens exactly when the portal and the cube are still closing on each other at the end. |
+| `A_iff` | A happens exactly when they have stopped closing by the end. |
 | `correct_answer` | If the piston slams down, B is true and A is false. |
 | `picture_is_B` | The same for a scene like the picture: a 1 m cube, a 10 m/s piston, a 45° portal and Earth's gravity. |
-| `braking_is_A` | An example of a braking piston where the cube does plop. |
+| `braking_is_A` | An example where the cube does plop: a gently braking piston, with the cube staying on the platform. |
 | `emergence_exists` | The assumptions don't contradict each other, so the results aren't empty ones. |
 
 ```lean
