@@ -1,6 +1,6 @@
 name = "portal-paradox"
-version = "0.3.0"
-defaultTargets = ["PortalParadox", "PortalCalculus", "PortalDynamics"]
+version = "0.4.0"
+defaultTargets = ["PortalParadox", "PortalCalculus", "PortalDynamics", "PortalGravity"]
 
 [[require]]
 name = "mathlib"
@@ -20,4 +20,9 @@ allowNonModules = true
 # The third version: mass, inertia and forces, for a portal that brakes or stops partway.
 [[lean_lib]]
 name = "PortalDynamics"
+allowNonModules = true
+
+# The fourth version: portals that bend gravity, and whether the portal's shape matters.
+[[lean_lib]]
+name = "PortalGravity"
 allowNonModules = true

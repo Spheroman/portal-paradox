@@ -9,7 +9,7 @@ An orange portal on a piston slams down over a cube sitting still on a platform.
 - **A.** It plops out and stops.
 - **B.** It shoots out.
 
-**It's B.** This repo has a proof in [Lean 4](https://lean-lang.org), a language where a computer checks every step. The badge above is GitHub re-checking it.
+**It's B,** for flat portals like the ones in the picture. This repo has a proof in [Lean 4](https://lean-lang.org), a language where a computer checks every step. The badge above is GitHub re-checking it.
 
 ## The argument
 
@@ -55,13 +55,30 @@ For a 1 m cube, a 45° blue portal and a portal that stops dead halfway, the div
 
 In the picture, the piston slams all the way down, so it's B.
 
-## The three proofs
+## What if portals bend gravity?
+
+Everything above uses the gravity of the game, where it points straight down everywhere and switches direction at the portal. The video [Portals must bend gravity, actually](https://www.youtube.com/watch?v=DydIhwLrbMk) by optozorax argues that a portal is really a place where space is joined to itself, like a wormhole. Then two things should hold: you can't get free energy, and the shape of the surface you draw for the portal shouldn't matter. `PortalGravity.lean` works through that.
+
+**For portals that stay still, it works.** If the gravitational potential matches on both sides, no trip through the portals gains energy. The endless fall between a floor portal and a ceiling portal becomes weightless. With the game's gravity, you gain the same energy on every lap.
+
+**For a portal that stops suddenly, it isn't enough.** The two sides agree about how things move only while the portal isn't accelerating. When it stops dead, the answer depends on the portal's shape:
+
+- With a **flat** portal, the whole cube is through, and it's **B**.
+- With a **dome** that still covers the cube, the cube counts as not through yet, and it's **A**.
+- With shapes in between, you can get any speed in between.
+
+So if the shape of a portal really mustn't matter, a sudden stop needs something extra: a theory of what an accelerating portal does to the space around it. This repo doesn't have one. If the portal keeps moving until the cube is clear of it, every shape gives B.
+
+The picture shows a flat portal, and that is what the other proofs assume.
+
+## The four proofs
 
 | File | What it covers | Uses |
 | --- | --- | --- |
 | [PortalParadox.lean](PortalParadox.lean) | A piston at constant speed, no gravity | Algebra only, no libraries |
 | [PortalCalculus.lean](PortalCalculus.lean) | A piston that changes speed, and gravity after the cube is out | Derivatives, from [Mathlib](https://github.com/leanprover-community/mathlib4) |
 | [PortalDynamics.lean](PortalDynamics.lean) | Mass, inertia and forces, for a portal that brakes or stops partway | Newton's second law for each part of the cube |
+| [PortalGravity.lean](PortalGravity.lean) | Portals that bend gravity, and whether the portal's shape matters | Gravitational potential, and momentum |
 
 ## What the proofs assume
 
@@ -76,6 +93,8 @@ The cube leaving at the piston's speed is **not** an assumption. It is what gets
 | `free` (second proof) | Once the cube is out, gravity is the only thing accelerating it. |
 
 The third proof assumes that the cube is rigid and has the same density throughout, that the pull between its two parts passes through the portal unchanged, that the cube stays upright, and that there is no friction or air. The platform can push but not pull, except in the theorems about a cube that is stuck down.
+
+The first three proofs assume that the portals are flat, so a part of the cube is through as soon as it crosses that flat surface. The [section on bending gravity](#what-if-portals-bend-gravity) shows why that matters.
 
 The blue portal doesn't move in any of them.
 
@@ -110,6 +129,21 @@ In `PortalDynamics.lean`:
 | `portal_supplies_energy` | The cube's kinetic energy comes from the portal. |
 | `sudden_stop_exists` | The motion described really exists, and ends in finite time. |
 
+In `PortalGravity.lean`:
+
+| Theorem | Meaning |
+| --- | --- |
+| `energy_conserved`, `same_speed_after_loop` | If the potential matches across the portals, there is no free energy, however many portals you go through. |
+| `game_speed`, `game_speed_unbounded` | With the game's gravity, the endless fall gets faster without limit. |
+| `endless_fall_is_weightless` | With matching gravity, the same loop has no gravity in it. |
+| `matched_shape_free` | With matching gravity, the shape of a still portal doesn't matter. |
+| `laws_agree_iff`, `field_needed` | The two sides agree about motion only if the portal isn't accelerating, or if it makes a gravitational field of its own. |
+| `flat_gives_B`, `dome_gives_A`, `every_answer` | How the portal's shape decides the outcome of a sudden stop. |
+| `no_shape_free_answer` | No answer to the sudden stop holds for every shape. |
+| `clear_gives_B` | It's B for every shape if the cube is clear of the portal before the stop. |
+
+These proofs don't show that a matching potential exists for every arrangement of portals. That means solving Poisson's equation on the joined-up space, which the video does numerically.
+
 The main result, from `PortalCalculus.lean`. `S.v S.T` is how fast the portal and the cube are closing on each other as the last of the cube goes through:
 
 ```lean
@@ -123,7 +157,7 @@ theorem correct_answer (e : Emergence S pos vel) (slams : 0 < S.v S.T) (a : Answ
 
 **"The piston stops when it hits the platform."** By then the whole cube is through and already moving at *v*. The piston stopping doesn't touch it. If the portal stops earlier, see [above](#what-if-the-portal-stops-partway).
 
-**"Where does the energy come from?"** From the portal. While it passes over the cube, no force does any work on the cube, but the cube goes from no kinetic energy to *mv²*/2. It is the same reason you can fall forever between a portal in the floor and one in the ceiling, gaining speed on every trip.
+**"Where does the energy come from?"** From the portal. While it passes over the cube, no force does any work on the cube, but the cube goes from no kinetic energy to *mv²*/2. In the game, the same goes for falling forever between a portal in the floor and one in the ceiling, gaining speed on every trip. If portals [bend gravity](#what-if-portals-bend-gravity), that endless fall gains nothing.
 
 **"Portals aren't real."** True. Lean checks that B follows from the assumptions, not that real portals would obey them. To get A, you have to say which assumption is wrong.
 
