@@ -24,44 +24,64 @@ Call the piston's speed *v* and the cube's height *h*.
 
 A cube that isn't moving can't come out of the blue portal at all.
 
-## What the proof assumes
+## The two proofs
 
-The cube leaving at the piston's speed is **not** an assumption. It is what gets proved. The assumptions about the cube are:
+| File | Piston | Gravity | Uses |
+| --- | --- | --- | --- |
+| [PortalParadox.lean](PortalParadox.lean) | Constant speed | No | Algebra only, no libraries |
+| [PortalCalculus.lean](PortalCalculus.lean) | Can speed up or slow down | Yes | Derivatives, from [Mathlib](https://github.com/leanprover-community/mathlib4) |
+
+The second one gives a sharper answer:
+
+> The cube leaves at exactly the speed the piston has when the last of the cube goes through.
+
+So it's B whenever the piston is still moving at that moment, as it is when it slams down. The only way to get A is a piston that brakes to a complete stop exactly as it reaches the platform.
+
+## What the proofs assume
+
+The cube leaving at the piston's speed is **not** an assumption. It is what gets proved. These are the assumptions about the cube:
 
 | Name in the code | Meaning |
 | --- | --- |
 | `seam` | A slice of the cube going through the orange portal is at the blue portal at that same instant. |
 | `rigid` | The part that has come out isn't squashed or stretched. |
-| `inertia` | Once the cube is fully out, it keeps the velocity it was coming out with. |
+| `inertia` (first proof) | Once the cube is fully out, it keeps the velocity it was coming out with. |
+| `no_kick` (second proof) | The cube's velocity doesn't suddenly jump at the moment it comes free. |
+| `free` (second proof) | Once the cube is out, gravity is the only thing accelerating it. |
 
-The piston moves at a constant speed until it reaches the platform, and the blue portal doesn't move.
+The blue portal doesn't move.
 
 ## What gets proved
 
+In `PortalCalculus.lean`:
+
 | Theorem | Meaning |
 | --- | --- |
-| `emerges_at_piston_speed` | The cube comes out at the piston's speed. This uses only `seam` and `rigid`. |
-| `correct_answer` | B is true and A is false. |
-| `emergence_exists` | The assumptions don't contradict each other, so the result isn't an empty one. |
+| `emerging_velocity` | Each slice comes out at the speed the piston has at that moment. This uses only `seam` and `rigid`. |
+| `flight` | After that, the cube follows an ordinary ballistic path, launched at the piston's final speed. |
+| `B_iff` | B happens exactly when the piston is still moving at the end. |
+| `A_iff` | A happens exactly when the piston has stopped by the end. |
+| `correct_answer` | If the piston slams down, B is true and A is false. |
+| `picture_is_B` | The same for a scene like the picture: a 1 m cube, a 10 m/s piston, a 45° portal and Earth's gravity. |
+| `braking_is_A` | An example of a braking piston where the cube does plop. |
+| `emergence_exists` | The assumptions don't contradict each other, so the results aren't empty ones. |
 
 ```lean
-theorem correct_answer {S : Scene R} {pos : R → R → Vec R} (E : Emergence S pos)
-    (a : Answer) : a.Holds S pos ↔ a = .B
+theorem correct_answer (e : Emergence S pos vel) (slams : 0 < S.v S.T) (a : Answer) :
+    a.Holds S pos ↔ a = .B
 ```
-
-The whole proof is in [PortalParadox.lean](PortalParadox.lean).
 
 ## "But..."
 
 **"The cube wasn't moving, so it has no momentum."** It wasn't moving relative to the platform. Relative to the orange portal it was moving at *v*, and it has to come out of the blue portal at that same rate or it would be squashed.
 
-**"The piston stops when it hits the platform."** By then the whole cube is through and already moving at *v*. The piston stopping doesn't touch it.
+**"The piston stops when it hits the platform."** By then the whole cube is through and already moving at *v*. The piston stopping doesn't touch it. What matters is the piston's speed just before it hits.
 
-**"Where does the energy come from?"** The proof doesn't say. Portals also let you fall forever between a floor and a ceiling, so they already break conservation of energy.
+**"Where does the energy come from?"** The proofs don't say. Portals also let you fall forever between a floor and a ceiling, so they already break conservation of energy.
 
 **"Portals aren't real."** True. Lean checks that B follows from the assumptions, not that real portals would obey them. To get A, you have to say which assumption is wrong.
 
-**"What about gravity?"** It is left out after the cube exits. It would curve the cube's path, and with a very slow piston B would look a lot like a plop.
+**"What about gravity?"** The second proof includes it. Gravity curves the cube's path after it comes out, but the cube is still launched. With a very slow piston, B would look a lot like a plop.
 
 ## Check it yourself
 
@@ -70,7 +90,10 @@ The whole proof is in [PortalParadox.lean](PortalParadox.lean).
 ```sh
 git clone https://github.com/Spheroman/portal-paradox
 cd portal-paradox
+lake exe cache get   # downloads a prebuilt Mathlib, several GB
 lake build
 ```
 
-It doesn't use Mathlib or any other library. The build prints the axioms the proof relies on, which are Lean's three standard ones.
+To check only the first proof, skip the download and run `lean PortalParadox.lean`.
+
+The build prints the axioms each proof relies on, which are Lean's three standard ones.

@@ -1,6 +1,18 @@
 name = "portal-paradox"
-version = "0.1.0"
-defaultTargets = ["PortalParadox"]
+version = "0.2.0"
+defaultTargets = ["PortalParadox", "PortalCalculus"]
 
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+# The first version: algebra only, no imports.
 [[lean_lib]]
 name = "PortalParadox"
+
+# The second version: derivatives and gravity, using Mathlib.
+[[lean_lib]]
+name = "PortalCalculus"
+# Mathlib uses the `module` file format; this file does not need it.
+allowNonModules = true

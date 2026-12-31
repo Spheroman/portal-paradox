@@ -14,6 +14,7 @@ The physical assumptions are the fields of `Emergence`:
 
 Gravity is ignored after exit (it bends the path in B, but does not stop the launch).
 Core Lean only, no Mathlib. Everything is over an arbitrary ordered field.
+See `PortalCalculus.lean` for a version with derivatives, a varying piston speed and gravity.
 -/
 
 namespace PortalParadox
