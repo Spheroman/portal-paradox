@@ -19,9 +19,9 @@ through. So the answer is B whenever they are still closing at that moment, and 
 closing speed has dropped to zero by then.
 
 A piston that brakes to a stop is not enough for A. The part of the cube that is already out has
-inertia, and if the piston brakes hard, that part pulls the rest up off the platform. Then the
-closing speed is not zero, and the answer is still B. This file does not work out when the cube
-lifts off; the closing speed is an input.
+inertia, and if the piston brakes hard, that part pulls the rest up off the platform. This file
+takes the closing speed as an input. `PortalDynamics.lean` works out when the cube lifts off, and
+whether it then makes it all the way through, from the masses and forces.
 
 The physical assumptions are the fields of `Emergence`:
 
@@ -228,7 +228,8 @@ theorem B_iff (e : Emergence S pos vel) : Answer.B.Holds S pos ↔ 0 < S.v S.T :
   · intro h
     exact ⟨S.v S.T, h, fun s hs => e.exit_velocity ▸ e.slice_velocity hs le_rfl⟩
 
-/-- There is no third option: exactly one of A and B happens. -/
+/-- For a cube that goes all the way through, there is no third option: exactly one of A and B
+happens. -/
 theorem exactly_one (e : Emergence S pos vel) : ∃! a : Answer, a.Holds S pos := by
   rcases (S.v_nonneg (right_mem_Icc.2 S.t₀_lt_T.le)).eq_or_lt with h | h
   · refine ⟨.A, e.A_iff.2 h.symm, ?_⟩
@@ -338,9 +339,7 @@ noncomputable def picture : Scene Plane where
   norm_n := norm_diagonal
 
 /-- The same, but the piston brakes gently (at 2 m/s²) and comes to rest exactly at the platform,
-with the cube staying seated. That the cube stays seated is part of the description here, not
-something proved. It is reasonable because gravity can slow the cube by at least
-9.81 / √2 ≈ 6.9 m/s² here. With harder braking than that, the cube could lift off. -/
+with the cube staying seated. `PortalDynamics.braking_stays_seated` proves that it does. -/
 noncomputable def braking : Scene Plane where
   h := 1
   t₀ := 0

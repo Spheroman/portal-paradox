@@ -24,24 +24,32 @@ Call the piston's speed *v* and the cube's height *h*.
 
 A cube that isn't moving can't come out of the blue portal at all.
 
-## The two proofs
+## What if the portal stops partway?
 
-| File | Piston | Gravity | Uses |
-| --- | --- | --- | --- |
-| [PortalParadox.lean](PortalParadox.lean) | Constant speed | No | Algebra only, no libraries |
-| [PortalCalculus.lean](PortalCalculus.lean) | Can speed up or slow down, and the cube can lift off | Yes | Derivatives, from [Mathlib](https://github.com/leanprover-community/mathlib4) |
+Then it comes down to mass and inertia. The part of the cube that is out is moving. The part still on the platform isn't.
 
-The second one gives a sharper answer:
+**If the portal stops dead,** the moving part yanks the rest along, and they share the momentum. With half the cube out, the whole cube ends up at half the speed. Then gravity slows it down while the rest is dragged through:
 
-> The cube leaves at exactly the speed at which the orange portal and the cube are closing on each other when the last of the cube goes through.
+- If the piston was fast enough, the cube still flies out. **It's B.**
+- If it was too slow, the cube hops and drops back, still stuck partway through. That's neither A nor B.
 
-While the cube sits on the platform, that is the piston's speed. So when the piston slams down, it's B.
+For a 1 m cube, a 45° blue portal and a portal that stops dead halfway, the dividing line is a piston speed of about 5.5 m/s. At 10 m/s the cube still leaves at more than 4 m/s. The mass of the cube cancels out.
 
-To get A, the closing speed has to drop to zero just as the cube finishes going through. Stopping the piston is not enough. The part of the cube that is already out has inertia, so if the piston brakes hard, that part pulls the rest up off the platform and the cube still flies out. You only get a plop if the piston brakes gently enough for gravity to keep the cube on the platform, or if something holds the cube down.
+**If the portal brakes gradually,** gravity can hold the cube on the platform while the part that is out slows down with the piston. That works for the whole crossing if the braking is no more than *g* cos *θ*, where *θ* is how far the blue portal is tilted from facing straight up. At 45° that is about 6.9 m/s². If the piston brakes that gently and stops just as it reaches the platform, the cube plops. **That is how you get A.**
+
+In the picture, the piston slams all the way down, so it's B.
+
+## The three proofs
+
+| File | What it covers | Uses |
+| --- | --- | --- |
+| [PortalParadox.lean](PortalParadox.lean) | A piston at constant speed, no gravity | Algebra only, no libraries |
+| [PortalCalculus.lean](PortalCalculus.lean) | A piston that changes speed, and gravity after the cube is out | Derivatives, from [Mathlib](https://github.com/leanprover-community/mathlib4) |
+| [PortalDynamics.lean](PortalDynamics.lean) | Mass, inertia and forces, for a portal that brakes or stops partway | Newton's second law for each part of the cube |
 
 ## What the proofs assume
 
-The cube leaving at the piston's speed is **not** an assumption. It is what gets proved. These are the assumptions about the cube:
+The cube leaving at the piston's speed is **not** an assumption. It is what gets proved. The first two proofs assume this about the cube:
 
 | Name in the code | Meaning |
 | --- | --- |
@@ -51,7 +59,9 @@ The cube leaving at the piston's speed is **not** an assumption. It is what gets
 | `no_kick` (second proof) | The cube's velocity doesn't suddenly jump at the moment it comes free. |
 | `free` (second proof) | Once the cube is out, gravity is the only thing accelerating it. |
 
-The blue portal doesn't move. In the first proof, the cube stays on the platform while the portal passes over it. The second proof doesn't need that, because it measures the portal's height from the bottom of the cube. It takes the closing speed as given, and doesn't work out when a cube would lift off.
+The third proof assumes that the cube is rigid and has the same density throughout, that the pull between its two parts passes through the portal unchanged, that the platform can push but not pull, and that there is no friction or air.
+
+The blue portal doesn't move in any of them.
 
 ## What gets proved
 
@@ -65,8 +75,23 @@ In `PortalCalculus.lean`:
 | `A_iff` | A happens exactly when they have stopped closing by the end. |
 | `correct_answer` | If the piston slams down, B is true and A is false. |
 | `picture_is_B` | The same for a scene like the picture: a 1 m cube, a 10 m/s piston, a 45° portal and Earth's gravity. |
-| `braking_is_A` | An example where the cube does plop: a gently braking piston, with the cube staying on the platform. |
+| `braking_is_A` | A gently braking piston, where the cube does plop. |
 | `emergence_exists` | The assumptions don't contradict each other, so the results aren't empty ones. |
+
+In `PortalDynamics.lean`:
+
+| Theorem | Meaning |
+| --- | --- |
+| `seated_iff`, `seated_throughout_iff` | Exactly how hard the piston can brake before the cube lifts off the platform. |
+| `steady_stays_seated` | A piston at constant speed never lifts the cube off. |
+| `shared_speed` | If the portal stops dead with half the cube out, the cube keeps half the speed, and so on. |
+| `flies_out` | Above the threshold speed, the cube is dragged all the way through. This includes its exit speed. |
+| `falls_back` | Below the threshold speed, the cube drops back onto the platform. |
+| `picture_threshold`, `picture_exitSpeed` | The numbers above, for a cube of any mass. |
+| `portal_supplies_energy` | The cube's kinetic energy comes from the portal. |
+| `sudden_stop_exists` | The motion described really exists, and ends in finite time. |
+
+The main result, from `PortalCalculus.lean`. `S.v S.T` is how fast the portal and the cube are closing on each other as the last of the cube goes through:
 
 ```lean
 theorem correct_answer (e : Emergence S pos vel) (slams : 0 < S.v S.T) (a : Answer) :
@@ -77,9 +102,9 @@ theorem correct_answer (e : Emergence S pos vel) (slams : 0 < S.v S.T) (a : Answ
 
 **"The cube wasn't moving, so it has no momentum."** It wasn't moving relative to the platform. Relative to the orange portal it was moving at *v*, and it has to come out of the blue portal at that same rate or it would be squashed.
 
-**"The piston stops when it hits the platform."** By then the whole cube is through and already moving at *v*. The piston stopping doesn't touch it. What matters is the piston's speed just before it hits.
+**"The piston stops when it hits the platform."** By then the whole cube is through and already moving at *v*. The piston stopping doesn't touch it. If the portal stops earlier, see [above](#what-if-the-portal-stops-partway).
 
-**"Where does the energy come from?"** The proofs don't say. Portals also let you fall forever between a floor and a ceiling, so they already break conservation of energy.
+**"Where does the energy come from?"** From the portal. While it passes over the cube, no force does any work on the cube, but the cube goes from no kinetic energy to *mv²*/2. It is the same reason you can fall forever between a portal in the floor and one in the ceiling, gaining speed on every trip.
 
 **"Portals aren't real."** True. Lean checks that B follows from the assumptions, not that real portals would obey them. To get A, you have to say which assumption is wrong.
 

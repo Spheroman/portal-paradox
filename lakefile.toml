@@ -1,6 +1,6 @@
 name = "portal-paradox"
-version = "0.2.0"
-defaultTargets = ["PortalParadox", "PortalCalculus"]
+version = "0.3.0"
+defaultTargets = ["PortalParadox", "PortalCalculus", "PortalDynamics"]
 
 [[require]]
 name = "mathlib"
@@ -15,4 +15,9 @@ name = "PortalParadox"
 [[lean_lib]]
 name = "PortalCalculus"
 # Mathlib uses the `module` file format; this file does not need it.
+allowNonModules = true
+
+# The third version: mass, inertia and forces, for a portal that brakes or stops partway.
+[[lean_lib]]
+name = "PortalDynamics"
 allowNonModules = true
